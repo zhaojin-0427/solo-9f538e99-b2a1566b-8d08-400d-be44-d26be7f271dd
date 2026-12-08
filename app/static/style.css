@@ -1,0 +1,110 @@
+:root {
+  --green: #2e7d32;
+  --green-dark: #1b5e20;
+  --bg: #f4f7f2;
+  --card: #ffffff;
+  --line: #d9e2d4;
+  --text: #243024;
+  --muted: #6b7a6b;
+  --red: #c62828;
+  --amber: #ef6c00;
+  --blue: #1565c0;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+.topbar {
+  background: var(--green-dark);
+  color: #fff;
+  padding: 14px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.brand { color: #fff; text-decoration: none; font-size: 20px; font-weight: 700; }
+.sub { opacity: .8; font-size: 13px; }
+.container { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
+.foot { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+
+h1 { font-size: 22px; }
+h2 { font-size: 16px; margin-top: 0; color: var(--green-dark); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.card-bad { border-color: #e6b0aa; background: #fdf3f2; }
+.grid2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+table.kv th { width: 160px; color: var(--muted); }
+
+input, select, textarea {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  width: 100%;
+}
+.inline-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.inline-form label { display: flex; align-items: center; gap: 6px; }
+.inline-form input, .inline-form select { width: auto; }
+.stack-form { display: flex; flex-direction: column; gap: 10px; }
+.stack-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+
+button {
+  background: var(--green);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { background: var(--green-dark); }
+button.secondary { background: #558b2f; }
+button.danger, .danger { background: var(--red); }
+button.danger:hover { background: #8e1c1c; }
+button.mini { padding: 4px 10px; font-size: 13px; }
+.btnlink { color: var(--green-dark); font-weight: 600; text-decoration: none; }
+.back { display: inline-block; margin-bottom: 10px; color: var(--muted); text-decoration: none; font-size: 13px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+.flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
+.flash-ok { background: #e8f5e9; border: 1px solid #a5d6a7; }
+.flash-error { background: #fdecea; border: 1px solid #ef9a9a; color: #b71c1c; }
+.flash-message { background: #e3f2fd; border: 1px solid #90caf9; }
+
+.branch { padding: 4px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.branch-code { font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #eef4ea; }
+.mark-form { display: inline-flex; gap: 4px; align-items: center; }
+.mark-form select { width: auto; padding: 3px 6px; font-size: 12px; }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.tag-to_cut { background: #fdecea; color: var(--red); }
+.tag-protected { background: #e3f2fd; color: var(--blue); }
+.tag-normal { background: #eceff1; color: #546e7a; }
+.tag-done, .status-done { background: #e8f5e9; color: var(--green-dark); }
+.tag-blocked, .status-blocked { background: #fff3e0; color: var(--amber); }
+.tag-pending, .status-active { background: #fff8e1; color: #8d6e00; }
+.tag-void, .status-void { background: #eceff1; color: #78909c; }
+.status-completed { background: #e8f5e9; color: var(--green-dark); }
+.status-infeasible { background: #fdecea; color: var(--red); }
+.state-done { text-decoration: line-through; opacity: .55; }
+.state-gone { opacity: .45; }
+.state-blocked { outline: 2px solid var(--amber); }
+.tag-gone { background: #f3e5f5; color: #6a1b9a; }

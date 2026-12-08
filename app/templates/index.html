@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>树木台账</h1>
+
+<div class="card">
+  <h2>新建一棵树</h2>
+  <form method="post" action="{{ url_for('new_tree') }}" class="inline-form">
+    <label>树名 <input name="name" required placeholder="例如 东坡3号"></label>
+    <label>备注 <input name="note" placeholder="可选"></label>
+    <button type="submit">建树</button>
+  </form>
+  <form method="post" action="{{ url_for('load_demo') }}" class="inline-form" style="margin-top:8px">
+    <button type="submit" class="secondary">载入示范树（含待剪 / 必留 / 普通健梢）</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>已有树木（{{ trees|length }}）</h2>
+  {% if trees %}
+  <table>
+    <thead><tr><th>ID</th><th>树名</th><th>备注</th><th>建档时间</th><th>操作</th></tr></thead>
+    <tbody>
+    {% for t in trees %}
+      <tr>
+        <td>{{ t.id }}</td>
+        <td>{{ t.name }}</td>
+        <td>{{ t.note }}</td>
+        <td>{{ t.created_at }}</td>
+        <td><a class="btnlink" href="{{ url_for('tree_detail', tree_id=t.id) }}">进入作业</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有树，先建树或载入示范树。</p>
+  {% endif %}
+</div>
+{% endblock %}

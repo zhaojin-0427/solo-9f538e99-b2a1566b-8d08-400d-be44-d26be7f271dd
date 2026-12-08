@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ tree.name }} · 修枝作业{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('index') }}">← 返回树木台账</a>
+<h1>{{ tree.name }} <span class="muted small">#{{ tree.id }}</span></h1>
+{% if tree.note %}<p class="muted">{{ tree.note }}</p>{% endif %}
+
+<div class="grid2">
+  <div class="card">
+    <h2>分枝结构与枝梢标记</h2>
+    {% set done_ids = summary.done_ids %}
+    {% macro render_branch(item) %}
+      <div class="branch" style="margin-left:{{ item.depth * 22 }}px">
+        <span class="branch-code state-{{ item.state }}">
+          {{ item.node.code }}
+          {% if not item.is_tip %}<em class="muted">（母枝）</em>{% endif %}
+        </span>
+        {% if item.is_tip %}
+          <span class="tag tag-{{ item.node.mark }}">{{ item.node.mark | mark_label }}</span>
+        {% endif %}
+        {% if item.state == 'done' %}<span class="tag tag-done">已剪</span>
+        {% elif item.state == 'gone' %}<span class="tag tag-gone">已随剪口去除</span>
+        {% elif item.state == 'blocked' %}<span class="tag tag-blocked">停用</span>
+        {% elif item.state == 'pending' %}<span class="tag tag-pending">在单</span>
+        {% elif item.state == 'void' %}<span class="tag tag-void">已退回</span>{% endif %}
+        {% if item.is_tip %}
+        <form method="post" action="{{ url_for('set_mark', node_id=item.node.id) }}" class="mark-form">
+          <select name="mark">
+            {% for m, label in mark_labels.items() %}
+            <option value="{{ m }}" {% if m == item.node.mark %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="mini">改标</button>
+        </form>
+        {% endif %}
+      </div>
+      {% for k in item.kids %}{{ render_branch(k) }}{% endfor %}
+    {% endmacro %}
+    {% for item in tree_view %}{{ render_branch(item) }}{% endfor %}
+    {% if not tree_view %}<p class="muted">尚未录入枝条。</p>{% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>逐枝追加</h2>
+      <form method="post" action="{{ url_for('add_node_route', tree_id=tree.id) }}" class="stack-form">
+        <label>枝条编码 <input name="code" required placeholder="如 A1"></label>
+        <label>母枝编码（树干留空） <input name="parent_code" placeholder="如 A"></label>
+        <label>枝梢标记
+          <select name="mark">
+            <option value="normal">普通健梢</option>
+            <option value="to_cut">待剪</option>
+            <option value="protected">必留</option>
+          </select>
+        </label>
+        <button type="submit">录入枝条</button>
+      </form>
+      <p class="muted small">给已有枝梢追加分枝时，该梢自动转为普通母枝（不再是梢）。</p>
+    </div>
+
+    <div class="card">
+      <h2>批量录入（仅空树可用）</h2>
+      <form method="post" action="{{ url_for('bulk_import', tree_id=tree.id) }}" class="stack-form">
+        <textarea name="bulk_text" rows="8" placeholder="每行：编码,母枝编码,标记&#10;T,,普通&#10;A,T,待剪"></textarea>
+        <button type="submit" class="secondary">批量导入</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>出单</h2>
+      <form method="post" action="{{ url_for('make_plan', tree_id=tree.id) }}" class="stack-form">
+        <label>选择原则
+          <select name="principle">
+            <option value="min_cuts">剪口最少（并列时少损失健梢）</option>
+            <option value="min_loss">损失健梢最少（并列时少开剪口）</option>
+          </select>
+        </label>
+        <button type="submit">按现状出单</button>
+      </form>
+      <form method="post" action="{{ url_for('tree_reset', tree_id=tree.id) }}" style="margin-top:8px">
+        <button type="submit" class="danger">清空现场进度（保留树体）</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>工单记录（共 {{ orders|length }} 张）</h2>
+  {% if orders %}
+  <table>
+    <thead><tr><th>版本</th><th>原则</th><th>状态</th><th>剪口数</th><th>预计损失健梢</th><th>说明</th><th>时间</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td>第{{ o.version }}单</td>
+        <td>{{ o.principle | principle_label }}</td>
+        <td><span class="tag status-{{ o.status }}">{{ o.status }}</span></td>
+        <td>{{ o.cut_count }}</td>
+        <td>{{ o.healthy_loss }}</td>
+        <td class="small">{{ o.reason }}</td>
+        <td class="small">{{ o.created_at }}</td>
+        <td><a class="btnlink" href="{{ url_for('order_detail', order_id=o.id) }}">查看</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有出过单。</p>
+  {% endif %}
+</div>
+
+<form method="post" action="{{ url_for('tree_delete', tree_id=tree.id) }}" onsubmit="return confirm('确认删除该树及其全部工单？')">
+  <button class="danger" type="submit">删除该树</button>
+</form>
+{% endblock %}

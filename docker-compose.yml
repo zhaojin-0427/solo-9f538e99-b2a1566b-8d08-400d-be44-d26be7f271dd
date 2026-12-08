@@ -1,0 +1,16 @@
+services:
+  pruning:
+    build: .
+    image: orchard-pruning-demo:latest
+    container_name: orchard-pruning-demo
+    ports:
+      - "5000:5000"
+    volumes:
+      - pruning-data:/data
+    environment:
+      PRUNING_DB: /data/pruning.db
+      SECRET_KEY: "demo-change-me"
+    restart: unless-stopped
+
+volumes:
+  pruning-data:

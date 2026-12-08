@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}第{{ order.version }}单 · {{ tree.name }}{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('tree_detail', tree_id=tree.id) }}">← 返回 {{ tree.name }}</a>
+<h1>{{ tree.name }} · 第 {{ order.version }} 张工单</h1>
+
+<div class="card">
+  <table class="kv">
+    <tr><th>出单原则</th><td>{{ order.principle | principle_label }}</td></tr>
+    <tr><th>工单状态</th><td><span class="tag status-{{ order.status }}">{{ order.status }}</span></td></tr>
+    <tr><th>剪口数量</th><td>{{ order.cut_count }} 个</td></tr>
+    <tr><th>预计一并剪去普通健梢</th><td>{{ order.healthy_loss }} 个</td></tr>
+    <tr><th>出单时间</th><td>{{ order.created_at }}</td></tr>
+    {% if order.reason %}<tr><th>说明</th><td>{{ order.reason }}</td></tr>{% endif %}
+  </table>
+  {% if order.supersedes_id and prev_order %}
+  <p class="muted small">本单由第 {{ prev_order.version }} 单重排而来；旧单上未执行的回报已退回作废，已剪完的结果保留。</p>
+  {% endif %}
+</div>
+
+{% if order.status == 'infeasible' %}
+<div class="card card-bad">
+  <h2>无解</h2>
+  <p>{{ order.reason }}</p>
+  <p class="muted small">可回到树页调整枝梢标记，或清空现场进度后重新出单。</p>
+</div>
+{% endif %}
+
+{% if cuts %}
+<div class="card">
+  <h2>剪口清单（领班逐口回报）</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>剪口位置</th><th>位置路径</th><th>一并带走健梢</th><th>状态</th><th>回报</th></tr>
+    </thead>
+    <tbody>
+    {% for c in cuts %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><strong>{{ c.node_code }}</strong></td>
+        <td class="small">{{ c.path }}</td>
+        <td>{{ c.healthy_loss }} 个</td>
+        <td><span class="tag status-{{ c.status }}">{{ c.status }}</span></td>
+        <td>
+          {% if c.status == 'pending' and order.status == 'active' %}
+          <form method="post" action="{{ url_for('report_cut', cut_id=c.id) }}" class="inline-form">
+            <input type="hidden" name="result" value="done">
+            <button type="submit" class="mini">剪完</button>
+          </form>
+          <form method="post" action="{{ url_for('report_cut', cut_id=c.id) }}" class="inline-form">
+            <input type="hidden" name="result" value="blocked">
+            <button type="submit" class="mini danger">剪不了</button>
+          </form>
+          {% else %}
+          <span class="muted small">{{ c.reported_at or '' }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
